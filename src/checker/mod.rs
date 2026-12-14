@@ -355,9 +355,9 @@ impl<'a> Checker<'a> {
 
 fn canonical_type_hint(name: &str) -> Option<&'static str> {
     match name {
-        "i64" | "i32" | "int64" | "usize" => Some("SwarmX's canonical integer type is 'int'"),
-        "f64" | "f32" | "float64" | "double" => Some("SwarmX's canonical float type is 'float'"),
-        "str" | "String" => Some("SwarmX's canonical string type is 'string'"),
+        "i64" | "i32" | "int64" | "usize" => Some("SwarmIt's canonical integer type is 'int'"),
+        "f64" | "f32" | "float64" | "double" => Some("SwarmIt's canonical float type is 'float'"),
+        "str" | "String" => Some("SwarmIt's canonical string type is 'string'"),
         "void" => Some("omit '-> Type' for void functions"),
         _ => None,
     }
@@ -370,7 +370,7 @@ mod tests {
     #[test]
     fn populates_typed_resolutions_and_module_effects() {
         let sf = SourceFile::new(
-            "res.sw",
+            "res.swt",
             r#"
 module res
 data Pair { a: int, b: int }

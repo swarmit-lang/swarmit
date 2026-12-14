@@ -49,13 +49,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Check & test examples
         run: |
-          for f in examples/*.sw; do
+          for f in examples/*.swt; do
             cargo run --quiet -- check "$f"
             cargo run --quiet -- test "$f"
           done
       - name: Run examples
         run: |
-          cargo run --quiet -- run examples/math.sw --fn factorial 10
-          cargo run --quiet -- run examples/hello_effects.sw --allow io,clock --fuel 1000000
+          cargo run --quiet -- run examples/math.swt --fn factorial 10
+          cargo run --quiet -- run examples/hello_effects.swt --allow io,clock --fuel 1000000
       - name: Build WASM artifact
-        run: cargo run --quiet -- build examples/math.sw -o math.wasm
+        run: cargo run --quiet -- build examples/math.swt -o math.wasm

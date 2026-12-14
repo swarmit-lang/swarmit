@@ -1,8 +1,17 @@
 # Changelog
 
-All notable changes to the SwarmX programming language (`swarmx`) will be documented in this file.
+All notable changes to the SwarmIt programming language (`swarmit`) will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0).
+
+## [0.2.0] - 2026-12-14
+
+### Changed
+
+- **Breaking:** The language is renamed from **SwarmX** to **SwarmIt**. The crate and binary are now `swarmit` (was `swarmx`), and the logo file is now `assets/swarmit.svg`.
+- **Breaking:** Source files now use the `.swt` extension instead of `.sw`, and the examples were renamed to match.
+- **Breaking (ABI):** The host import module and generated WebAssembly symbols were renamed from `swarmx_*` to `swarmit_*` (`swarmit_rt`, `swarmit_alloc`, `swarmit_test_*`, and so on).
+- Rewrote the README: a runnable first example, a 5-minute tour with real output, a CLI reference, a language cheat sheet and the project status.
 
 ## [0.1.0] - 2026-12-14
 

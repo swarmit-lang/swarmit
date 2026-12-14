@@ -4,17 +4,17 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use swarmx::ast::Effect;
-use swarmx::diagnostic::Diagnostic;
-use swarmx::interface::{extract_interface, render_interface_text};
-use swarmx::runtime::{RunConfig, RunOutcome, RuntimeError, run_function, run_tests};
-use swarmx::span::SourceFile;
+use swarmit::ast::Effect;
+use swarmit::diagnostic::Diagnostic;
+use swarmit::interface::{extract_interface, render_interface_text};
+use swarmit::runtime::{RunConfig, RunOutcome, RuntimeError, run_function, run_tests};
+use swarmit::span::SourceFile;
 
 #[derive(Parser)]
 #[command(
-    name = "swarmx",
+    name = "swarmit",
     version,
-    about = "SwarmX: an AI-native, capability-safe programming language compiled to WebAssembly"
+    about = "SwarmIt: an AI-native, capability-safe programming language compiled to WebAssembly"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -23,7 +23,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Type-check, effect-check, and verify WASM compilation of a SwarmX file
+    /// Type-check, effect-check, and verify WASM compilation of a SwarmIt file
     Check {
         file: PathBuf,
         #[arg(long)]
@@ -40,7 +40,7 @@ enum Commands {
         #[arg(long, value_delimiter = ',')]
         allow: Vec<String>,
     },
-    /// Compile and run a SwarmX function in the sandboxed WASM runtime
+    /// Compile and run a SwarmIt function in the sandboxed WASM runtime
     Run {
         file: PathBuf,
         #[arg(long, default_value = "main")]
@@ -56,7 +56,7 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Compile a SwarmX file to a standalone WebAssembly (.wasm) binary
+    /// Compile a SwarmIt file to a standalone WebAssembly (.wasm) binary
     Build {
         file: PathBuf,
         #[arg(short, long)]
@@ -64,13 +64,13 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Print a token-efficient interface summary of a SwarmX module
+    /// Print a token-efficient interface summary of a SwarmIt module
     Interface {
         file: PathBuf,
         #[arg(long)]
         json: bool,
     },
-    /// Print the compact SwarmX language specification prompt for LLMs
+    /// Print the compact SwarmIt language specification prompt for LLMs
     Spec,
 }
 
@@ -118,7 +118,7 @@ pub fn run() -> ExitCode {
     let cli = Cli::parse();
     match cli.command {
         Commands::Spec => {
-            print!("{}", swarmx::spec::LLM_SPEC);
+            print!("{}", swarmit::spec::LLM_SPEC);
             ExitCode::SUCCESS
         }
         Commands::Check { file, json } => cmd_check(&file, json),
@@ -145,7 +145,7 @@ fn cmd_check(file: &Path, json: bool) -> ExitCode {
     let Ok(source) = load_source_or_report(file) else {
         return ExitCode::FAILURE;
     };
-    match swarmx::check_and_compile(&source) {
+    match swarmit::check_and_compile(&source) {
         Ok(out) => {
             if json {
                 print_json(&CheckJson {
@@ -188,7 +188,7 @@ fn cmd_build(file: &Path, output: Option<PathBuf>, json: bool) -> ExitCode {
     let Ok(source) = load_source_or_report(file) else {
         return ExitCode::FAILURE;
     };
-    match swarmx::check_and_compile(&source) {
+    match swarmit::check_and_compile(&source) {
         Ok(out) => {
             let out_path = output.unwrap_or_else(|| file.with_extension("wasm"));
             if let Err(e) = fs::write(&out_path, &out.compiled.wasm) {
@@ -224,7 +224,7 @@ fn cmd_interface(file: &Path, json: bool) -> ExitCode {
     let Ok(source) = load_source_or_report(file) else {
         return ExitCode::FAILURE;
     };
-    match swarmx::check_source(&source) {
+    match swarmit::check_source(&source) {
         Ok(checked) => {
             let iface = extract_interface(&checked, &source);
             if json {
@@ -248,7 +248,7 @@ fn cmd_test(file: &Path, json: bool, fuel: u64, allow: &[String]) -> ExitCode {
     let Ok(allowed_effects) = parse_effects_or_report(allow) else {
         return ExitCode::FAILURE;
     };
-    match swarmx::check_and_compile(&source) {
+    match swarmit::check_and_compile(&source) {
         Ok(out) => {
             let cfg = RunConfig {
                 fuel,
@@ -298,7 +298,7 @@ fn cmd_run(
     let Ok(allowed_effects) = parse_effects_or_report(allow) else {
         return ExitCode::FAILURE;
     };
-    match swarmx::check_and_compile(&source) {
+    match swarmit::check_and_compile(&source) {
         Ok(out) => {
             let cfg = RunConfig {
                 fuel,

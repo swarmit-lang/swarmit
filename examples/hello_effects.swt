@@ -8,7 +8,7 @@ def format_greeting(name: string, count: int) -> string
 }
 
 pub def main() uses [io, clock] {
-    val msg = format_greeting("SwarmX", 42)
+    val msg = format_greeting("SwarmIt", 42)
     println(msg)
     val ts = clock.now_ms()
     println("Timestamp (ms): " + string(ts))

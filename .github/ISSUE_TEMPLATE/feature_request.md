@@ -11,13 +11,13 @@ labels: ["C-feature-request"]
 
 ### Proposed design
 
-```swarmx
+```swarmit
 module example
 
 <sketch of the proposed syntax or usage>
 ```
 
-### Fit with SwarmX's design invariants
+### Fit with SwarmIt's design invariants
 
 <!-- See CONTRIBUTING.md → Language Design Guidelines. -->
 

@@ -1,4 +1,4 @@
-# SwarmX Diagnostics Index & JSON Schemas
+# SwarmIt Diagnostics Index & JSON Schemas
 
 Diagnostics are meant to be acted on directly, by a person or by an automated fix loop. Every compiler error has a stable error code defined in [`src/diagnostic.rs`](../src/diagnostic.rs), and every CLI subcommand supports `--json`.
 
@@ -11,7 +11,7 @@ Diagnostics are meant to be acted on directly, by a person or by an automated fi
 | Code   | Constant               | Cause                                                                           |
 | ------ | ---------------------- | ------------------------------------------------------------------------------- |
 | `E001` | `UNTERMINATED_STRING`  | String literal reached newline or EOF without a closing `"`                     |
-| `E002` | `UNEXPECTED_SEMICOLON` | Semicolon `;` encountered (SwarmX does not use semicolons)                      |
+| `E002` | `UNEXPECTED_SEMICOLON` | Semicolon `;` encountered (SwarmIt does not use semicolons)                      |
 | `E003` | `UNKNOWN_ESCAPE`       | Unrecognized escape sequence inside a string literal                            |
 | `E004` | `INVALID_NUMBER`       | Integer literal exceeds 64-bit signed range or invalid float literal            |
 | `E005` | `UNEXPECTED_OPERATOR`  | C-style boolean operator (`&&`, `\|\|`, `!`) used instead of `and`, `or`, `not` |
@@ -63,7 +63,7 @@ Diagnostics are meant to be acted on directly, by a person or by an automated fi
 
 ## 2. Runtime Error Kinds
 
-Errors produced during `swarmx run` or `swarmx test` carry a machine-readable `kind` field:
+Errors produced during `swarmit run` or `swarmit test` carry a machine-readable `kind` field:
 
 | `kind`                 | Trigger                                                                 |
 | ---------------------- | ----------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ Errors produced during `swarmx run` or `swarmx test` carry a machine-readable `k
   "severity": "error",
   "message": "function 'sneaky' uses capability 'io' without declaring it",
   "span": {
-    "file": "example.sw",
+    "file": "example.swt",
     "line": 4,
     "col": 5,
     "end_line": 4,
@@ -104,7 +104,7 @@ Errors produced during `swarmx run` or `swarmx test` carry a machine-readable `k
 
 _(Optional fields `expected`, `found`, `hint`, and empty `suggestions` are omitted when absent.)_
 
-### `swarmx check <file.sw> --json`
+### `swarmit check <file.swt> --json`
 
 Success:
 
@@ -128,7 +128,7 @@ Failure:
 }
 ```
 
-### `swarmx build <file.sw> [-o out.wasm] --json`
+### `swarmit build <file.swt> [-o out.wasm] --json`
 
 ```json
 {
@@ -139,7 +139,7 @@ Failure:
 }
 ```
 
-### `swarmx test <file.sw> --json`
+### `swarmit test <file.swt> --json`
 
 ```json
 {
@@ -156,7 +156,7 @@ Failure:
 }
 ```
 
-### `swarmx run <file.sw> [--fn main] --json`
+### `swarmit run <file.swt> [--fn main] --json`
 
 Success:
 
@@ -177,19 +177,19 @@ Runtime Error:
   "ok": false,
   "error": {
     "kind": "precondition_failed",
-    "message": "precondition_failed in 'safe_div': requires b != 0 at example.sw:4:5",
+    "message": "precondition_failed in 'safe_div': requires b != 0 at example.swt:4:5",
     "trap": {
       "id": 1,
       "kind": "requires",
       "owner": "safe_div",
       "detail": "requires b != 0",
-      "location": { "file": "example.sw", "line": 4, "col": 5, "end_line": 4, "end_col": 19 }
+      "location": { "file": "example.swt", "line": 4, "col": 5, "end_line": 4, "end_col": 19 }
     }
   }
 }
 ```
 
-### `swarmx interface <file.sw> --json`
+### `swarmit interface <file.swt> --json`
 
 ```json
 {

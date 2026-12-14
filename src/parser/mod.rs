@@ -135,7 +135,7 @@ impl<'a> Parser<'a> {
                     self.source,
                     codes::MISSING_MODULE,
                     span,
-                    "every SwarmX file must begin with 'module <name>'",
+                    "every SwarmIt file must begin with 'module <name>'",
                 )
                 .with_hint("add 'module main' as the first line of the file"),
             );
@@ -420,7 +420,7 @@ mod tests {
 
     #[test]
     fn recovers_from_malformed_statement_at_line_start() {
-        let sf = SourceFile::new("bad.sw", "module m\ndef f() -> int {\n  )\n  return 1\n}\n");
+        let sf = SourceFile::new("bad.swt", "module m\ndef f() -> int {\n  )\n  return 1\n}\n");
         let tokens = lex(&sf).unwrap();
         let errs = parse(&sf, &tokens).unwrap_err();
         assert!(!errs.is_empty());
@@ -430,7 +430,7 @@ mod tests {
     #[test]
     fn operator_precedence_binds_mul_tighter_than_add() {
         let sf = SourceFile::new(
-            "prec.sw",
+            "prec.swt",
             "module m\ndef f() -> int {\n  return 1 + 2 * 3\n}\n",
         );
         let tokens = lex(&sf).unwrap();

@@ -1,4 +1,4 @@
-# Contributing to SwarmX
+# Contributing to SwarmIt
 
 Bug fixes, better diagnostics, standard library work, and documentation fixes are all welcome.
 
@@ -22,10 +22,10 @@ cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 
 # Exercise the CLI against all example programs
-cargo run -- test examples/math.sw
-cargo run -- test examples/geometry.sw
-cargo run -- test examples/hello_effects.sw
-cargo run -- run examples/hello_effects.sw --allow io,clock
+cargo run -- test examples/math.swt
+cargo run -- test examples/geometry.swt
+cargo run -- test examples/hello_effects.swt
+cargo run -- run examples/hello_effects.swt --allow io,clock
 ```
 
 ## Finding Your Way Around the Codebase

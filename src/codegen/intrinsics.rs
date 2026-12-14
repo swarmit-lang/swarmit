@@ -4,7 +4,7 @@ use super::mem_arg;
 use crate::abi;
 use wasm_encoder::{BlockType, Function, Instruction, ValType};
 
-/// `__swarmx_alloc(size: i32) -> i32`: 8-byte aligned bump allocator with `memory.grow`.
+/// `__swarmit_alloc(size: i32) -> i32`: 8-byte aligned bump allocator with `memory.grow`.
 pub(super) fn emit_alloc_fn(fn_trap: u32) -> Function {
     // param 0: size (i32)
     // local 1: ptr, local 2: new_end, local 3: mem_bytes, local 4: pages_needed
@@ -64,7 +64,7 @@ pub(super) fn emit_alloc_fn(fn_trap: u32) -> Function {
     f
 }
 
-/// `__swarmx_str_eq(a: i32, b: i32) -> i32`: byte-wise string equality.
+/// `__swarmit_str_eq(a: i32, b: i32) -> i32`: byte-wise string equality.
 pub(super) fn emit_str_eq_fn() -> Function {
     // param 0: a, param 1: b
     // local 2: len, local 3: i
@@ -124,7 +124,7 @@ pub(super) fn emit_str_eq_fn() -> Function {
     f
 }
 
-/// `__swarmx_str_concat(a: i32, b: i32) -> i32`: allocates and concatenates two strings.
+/// `__swarmit_str_concat(a: i32, b: i32) -> i32`: allocates and concatenates two strings.
 pub(super) fn emit_str_concat_fn(fn_alloc: u32) -> Function {
     // param 0: a, param 1: b
     // local 2: len_a, local 3: len_b, local 4: total, local 5: dst, local 6: i
@@ -223,7 +223,7 @@ pub(super) fn emit_str_concat_fn(fn_alloc: u32) -> Function {
     f
 }
 
-/// `__swarmx_str_from_i64(n: i64) -> i32`: formats a signed 64-bit integer to decimal string.
+/// `__swarmit_str_from_i64(n: i64) -> i32`: formats a signed 64-bit integer to decimal string.
 pub(super) fn emit_str_from_i64_fn(fn_alloc: u32) -> Function {
     // param 0: n (i64)
     // local 1: u (i64), local 2: is_neg, local 3: buf, local 4: len, local 5: dst, local 6: i

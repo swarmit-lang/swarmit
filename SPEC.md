@@ -1,6 +1,6 @@
-# The SwarmX Programming Language Specification
+# The SwarmIt Programming Language Specification
 
-**Version:** 0.1 (`swarmx`)  
+**Version:** 0.2 (`swarmit`)  
 **Status:** Experimental (Pre-1.0)  
 **Compilation Target:** WebAssembly 1.0 (`.wasm`)
 
@@ -62,9 +62,9 @@
 
 ## 1. Introduction
 
-This document is the reference manual for the **SwarmX** programming language (`swarmx`) version **0.1**.
+This document is the reference manual for the **SwarmIt** programming language (`swarmit`) version **0.2**.
 
-SwarmX is a statically typed, capability-safe programming language compiled directly to WebAssembly (`.wasm`). Its main rules:
+SwarmIt is a statically typed, capability-safe programming language compiled directly to WebAssembly (`.wasm`). Its main rules:
 
 1. Each construct has one syntax. There are no semicolons, macros, operator overloading, or implicit type conversions.
 2. Code is pure by default. A function can't perform host I/O, read the clock, or generate random numbers unless it is annotated with `uses [...]` and the matching capability is granted at runtime.
@@ -95,7 +95,7 @@ Non-terminals appear in `snake_case`, literal keywords and symbols appear in `"d
 
 ## 3. Source Code Representation
 
-SwarmX source files are UTF-8 encoded text files with the `.sw` extension.
+SwarmIt source files are UTF-8 encoded text files with the `.swt` extension.
 
 - Source bytes outside string literals and comments must be valid ASCII tokens as defined in [Section 4](#4-lexical-elements).
 - String literals and line comments may contain arbitrary valid UTF-8 scalar values.
@@ -110,13 +110,13 @@ SwarmX source files are UTF-8 encoded text files with the `.sw` extension.
 
 Whitespace characters are space (`0x20`), horizontal tab (`0x09`), carriage return (`0x0D`), and newline (`0x0A`). Whitespace separates tokens and is otherwise ignored except that the lexer records whether a newline preceded a token for parser error recovery.
 
-SwarmX supports single-line comments beginning with `//` and extending to the next newline (`\n`) or end of file:
+SwarmIt supports single-line comments beginning with `//` and extending to the next newline (`\n`) or end of file:
 
-```swarmx
+```swarmit
 // This is a line comment.
 ```
 
-Block comments (`/* ... */`) are not part of SwarmX v0.1.
+Block comments (`/* ... */`) are not part of SwarmIt v0.2.
 
 ### 4.2 Identifiers
 
@@ -208,7 +208,7 @@ Unrecognized escape sequences emit `E003`. Unterminated string literals (reachin
 
 To keep the grammar canonical and give clear repair feedback to humans and LLMs accustomed to C-family languages, the lexer explicitly detects and rejects the following tokens with targeted hints:
 
-| Disallowed Token | Error Code | Canonical SwarmX Equivalent |
+| Disallowed Token | Error Code | Canonical SwarmIt Equivalent |
 | ---------------- | ---------- | --------------------------- |
 | `;`              | `E002`     | Omit semicolons             |
 | `&&`             | `E005`     | `and`                       |
@@ -223,9 +223,9 @@ Any other unrecognized character emits `E006`.
 
 ### 5.1 Module Header
 
-Every SwarmX source file defines a single module and **must** begin with a module declaration:
+Every SwarmIt source file defines a single module and **must** begin with a module declaration:
 
-```swarmx
+```swarmit
 module geometry
 ```
 
@@ -235,8 +235,8 @@ Omitting the header produces diagnostic `E100`. Following the module header, a f
 
 - Top-level `data` and `def` declarations are **module-private** by default.
 - Prefixing a `data` or `def` declaration with `pub` marks it as **exported**:
-  - Exported functions are emitted in the WebAssembly export section and are callable via `swarmx run --fn <name>`.
-  - Exported `data` types and functions are highlighted in `swarmx interface`.
+  - Exported functions are emitted in the WebAssembly export section and are callable via `swarmit run --fn <name>`.
+  - Exported `data` types and functions are highlighted in `swarmit interface`.
 - A function named `main` is **always** exported as a runnable entrypoint, even without `pub`.
 - `test` blocks may not be marked `pub` (`E102`).
 
@@ -244,7 +244,7 @@ Omitting the header produces diagnostic `E100`. Following the module header, a f
 
 `data` declares a named, immutable product type (record):
 
-```swarmx
+```swarmit
 pub data Point {
     x: int
     y: int
@@ -260,7 +260,7 @@ pub data Vec2 { x, y: float }
 
 ### 5.4 Function Declarations (`def`)
 
-```swarmx
+```swarmit
 pub def clamp(x, lo, hi: int) -> int
     requires lo <= hi
     ensures result >= lo and result <= hi
@@ -283,7 +283,7 @@ A function declaration consists of:
 
 ### 5.5 Inline Test Declarations (`test`)
 
-```swarmx
+```swarmit
 test "clamp enforces bounds" {
     assert clamp(5, 0, 10) == 5
     assert clamp(-4, 0, 10) == 0
@@ -296,7 +296,7 @@ test "prints greeting" uses [io] {
 
 - Every `test` block has a string literal description and an optional `uses [...]` clause.
 - Tests take no parameters and return `void`.
-- `swarmx test` executes each test block in a fresh, isolated, fuel-metered WebAssembly instance.
+- `swarmit test` executes each test block in a fresh, isolated, fuel-metered WebAssembly instance.
 
 ### 5.6 Scope & Shadowing
 
@@ -308,7 +308,7 @@ test "prints greeting" uses [io] {
 
 ## 6. Type System
 
-SwarmX is statically and strongly typed. Every expression has a single static type determined at compile time.
+SwarmIt is statically and strongly typed. Every expression has a single static type determined at compile time.
 
 ### 6.1 Primitive Types
 
@@ -330,7 +330,7 @@ Each `data` declaration introduces a distinct nominal type. Record instances are
 ### 6.4 Type Equivalence & No Implicit Coercions
 
 - Two types are equal if and only if they are the same primitive type or refer to the same `data` declaration (nominal typing).
-- SwarmX performs **no implicit conversions** between any types (for example, `int` is never coerced to `float`, and `int` is never treated as `bool`).
+- SwarmIt performs **no implicit conversions** between any types (for example, `int` is never coerced to `float`, and `int` is never treated as `bool`).
 - All conversions must be explicit via built-in functions: `float(x)`, `int(x)`, and `string(x)`.
 
 ---
@@ -345,7 +345,7 @@ Primary expressions include literals (`42`, `3.14`, `true`, `"hi"`), identifiers
 
 A `data` record is constructed by naming the type followed by `{ field: expr, ... }`:
 
-```swarmx
+```swarmit
 val r = Rect {
     origin: Point { x: 2, y: 3 },
     width: 10,
@@ -390,7 +390,7 @@ From **lowest** precedence (1) to **highest** precedence (8):
 - **String operations:**
   - `a + b` allocates a new immutable UTF-8 string containing the bytes of `a` followed by `b`.
   - `a == b` and `a != b` perform byte-wise content comparison (not pointer identity).
-- **Record equality:** `==` and `!=` are not defined on `data` types in v0.1 (`E202`); compare fields explicitly.
+- **Record equality:** `==` and `!=` are not defined on `data` types in v0.2 (`E202`); compare fields explicitly.
 
 ---
 
@@ -398,7 +398,7 @@ From **lowest** precedence (1) to **highest** precedence (8):
 
 ### 8.1 Bindings (`val` and `var`)
 
-```swarmx
+```swarmit
 val pi = 3.14159          // immutable, type inferred as float
 val limit: int = 100      // immutable, explicit type annotation
 var total = 0             // mutable, type inferred as int
@@ -412,7 +412,7 @@ var acc: int = 1          // mutable, explicit type annotation
 
 ### 8.2 Assignment & Compound Assignment
 
-```swarmx
+```swarmit
 x = expr
 x += expr    // desugars to: x = x + expr
 x -= expr    // desugars to: x = x - expr
@@ -424,7 +424,7 @@ Only `var` bindings may be assigned. Reassigning a `val`, parameter, or `for` va
 
 ### 8.3 Conditionals (`if` / `else`)
 
-```swarmx
+```swarmit
 if x < 0 {
     return -x
 } else if x == 0 {
@@ -438,7 +438,7 @@ The condition expression must have type `bool` (`E202`). Parentheses around the 
 
 ### 8.4 Range Loops (`for ... in`)
 
-```swarmx
+```swarmit
 for i in 0..n {      // exclusive: 0, 1, ..., n - 1
     total += i
 }
@@ -455,7 +455,7 @@ for i in 1..=n {     // inclusive: 1, 2, ..., n
 
 ### 8.5 Conditional & Infinite Loops (`while`, `loop`)
 
-```swarmx
+```swarmit
 while y != 0 {
     val tmp = x % y
     x = y
@@ -487,7 +487,7 @@ loop {
 
 ### 8.8 Assertions (`assert`)
 
-```swarmx
+```swarmit
 assert x > 0
 assert x > 0, "x must be positive"
 ```
@@ -499,17 +499,17 @@ assert x > 0, "x must be positive"
 
 ## 9. Capability System (`uses [...]`)
 
-SwarmX enforces **least-privilege capability safety** both statically at compile time and dynamically inside the WebAssembly sandbox.
+SwarmIt enforces **least-privilege capability safety** both statically at compile time and dynamically inside the WebAssembly sandbox.
 
 ### 9.1 Capability Set
 
-| Capability | Purpose                                | Built-in Operations | Runtime Host Imports (`swarmx_rt`) |
+| Capability | Purpose                                | Built-in Operations | Runtime Host Imports (`swarmit_rt`) |
 | ---------- | -------------------------------------- | ------------------- | ---------------------------------- |
 | `io`       | Standard output writing                | `print`, `println`  | `io_print`, `io_println`           |
 | `clock`    | Wall-clock time queries                | `clock.now_ms`      | `clock_now_ms`                     |
 | `rand`     | Pseudo-random numbers                  | `rand.next`         | `rand_i64`                         |
-| `fs`       | Filesystem access _(reserved in v0.1)_ | -                   | -                                  |
-| `net`      | Network access _(reserved in v0.1)_    | -                   | -                                  |
+| `fs`       | Filesystem access _(reserved in v0.2)_ | -                   | -                                  |
+| `net`      | Network access _(reserved in v0.2)_    | -                   | -                                  |
 
 Declaring an unknown capability name in `uses [...]` emits `E104`.
 
@@ -528,7 +528,7 @@ All expressions inside `requires` and `ensures` clauses **must be pure**: callin
 
 ### 9.4 Runtime Sandbox Enforcement
 
-1. **Zero-import purity:** The WASM code generator emits host imports for a capability _only_ if at least one function or test in the module declares that capability. Pure modules import only `swarmx_rt.trap` (for contracts, assertions, and OOM).
+1. **Zero-import purity:** The WASM code generator emits host imports for a capability _only_ if at least one function or test in the module declares that capability. Pure modules import only `swarmit_rt.trap` (for contracts, assertions, and OOM).
 2. **Explicit grants:** At runtime, the `wasmi` host denies every capability by default unless explicitly listed in `--allow` (e.g., `--allow io,clock`). Invoking an ungranted capability traps immediately with error kind `capability_denied`.
 
 ---
@@ -537,7 +537,7 @@ All expressions inside `requires` and `ensures` clauses **must be pure**: callin
 
 ### 10.1 Preconditions (`requires`)
 
-```swarmx
+```swarmit
 pub def safe_div(a, b: int) -> int
     requires b != 0
 {
@@ -551,7 +551,7 @@ pub def safe_div(a, b: int) -> int
 
 ### 10.2 Postconditions (`ensures` & `result`)
 
-```swarmx
+```swarmit
 pub def abs_val(x: int) -> int
     ensures result >= 0
 {
@@ -567,9 +567,9 @@ pub def abs_val(x: int) -> int
 
 ### 10.3 Inline Test Isolation
 
-Each `test "name" [uses [...]] { ... }` block compiles to an exported WebAssembly function `__swarmx_test_<index>` taking no arguments and returning nothing.
+Each `test "name" [uses [...]] { ... }` block compiles to an exported WebAssembly function `__swarmit_test_<index>` taking no arguments and returning nothing.
 
-When executed via `swarmx test`:
+When executed via `swarmit test`:
 
 - Each test runs in its own fresh WebAssembly store, linear memory, heap pointer, and fuel budget.
 - Standard output is captured per test case.
@@ -606,9 +606,9 @@ When executed via `swarmx test`:
 ## 12. Compilation & Execution Model
 
 - **Target:** Standard WebAssembly 1.0 binary format, validated at compile time with `wasmparser`.
-- **Memory:** Single linear memory starting at `16` pages (1 MiB) with a hard cap of `256` pages (16 MiB). Heap allocations use an 8-byte-aligned bump allocator (`__swarmx_alloc`) that grows memory on demand and traps with `out_of_memory` (trap ID `0`) when the cap is exceeded.
-- **Fuel metering:** Every `swarmx run` and `swarmx test` invocation assigns a deterministic instruction fuel budget (default: `10_000_000`, configurable via `--fuel`). Exhausting fuel halts execution cleanly with `out_of_fuel`.
-- **CLI arguments:** `swarmx run --fn <name> [args...]` currently accepts positional CLI arguments for `int`, `float`, and `bool` parameters and pretty-prints return values of all types (`int`, `float`, `bool`, `string`, and nested `data` records).
+- **Memory:** Single linear memory starting at `16` pages (1 MiB) with a hard cap of `256` pages (16 MiB). Heap allocations use an 8-byte-aligned bump allocator (`__swarmit_alloc`) that grows memory on demand and traps with `out_of_memory` (trap ID `0`) when the cap is exceeded.
+- **Fuel metering:** Every `swarmit run` and `swarmit test` invocation assigns a deterministic instruction fuel budget (default: `10_000_000`, configurable via `--fuel`). Exhausting fuel halts execution cleanly with `out_of_fuel`.
+- **CLI arguments:** `swarmit run --fn <name> [args...]` currently accepts positional CLI arguments for `int`, `float`, and `bool` parameters and pretty-prints return values of all types (`int`, `float`, `bool`, `string`, and nested `data` records).
 
 See [docs/ABI.md](docs/ABI.md) for the exact binary layout and host ABI contract.
 
