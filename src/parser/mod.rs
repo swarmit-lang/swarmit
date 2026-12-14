@@ -420,7 +420,10 @@ mod tests {
 
     #[test]
     fn recovers_from_malformed_statement_at_line_start() {
-        let sf = SourceFile::new("bad.swt", "module m\ndef f() -> int {\n  )\n  return 1\n}\n");
+        let sf = SourceFile::new(
+            "bad.swt",
+            "module m\ndef f() -> int {\n  )\n  return 1\n}\n",
+        );
         let tokens = lex(&sf).unwrap();
         let errs = parse(&sf, &tokens).unwrap_err();
         assert!(!errs.is_empty());
