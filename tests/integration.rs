@@ -1,12 +1,12 @@
 use std::collections::BTreeSet;
-use swarmx::ast::Effect;
-use swarmx::interface::{extract_interface, render_interface_text};
-use swarmx::runtime::{RunConfig, run_function, run_tests};
-use swarmx::span::SourceFile;
+use swarmit::ast::Effect;
+use swarmit::interface::{extract_interface, render_interface_text};
+use swarmit::runtime::{RunConfig, run_function, run_tests};
+use swarmit::span::SourceFile;
 
-fn compile_ok(src: &str) -> swarmx::CompileOutput {
-    let sf = SourceFile::new("test.sw", src);
-    swarmx::check_and_compile(&sf).unwrap_or_else(|diags| {
+fn compile_ok(src: &str) -> swarmit::CompileOutput {
+    let sf = SourceFile::new("test.swt", src);
+    swarmit::check_and_compile(&sf).unwrap_or_else(|diags| {
         let rendered: Vec<String> = diags.iter().map(|d| d.render_human(&sf)).collect();
         panic!(
             "expected compilation to succeed, got errors:\n{}",
@@ -15,9 +15,9 @@ fn compile_ok(src: &str) -> swarmx::CompileOutput {
     })
 }
 
-fn compile_err(src: &str) -> Vec<swarmx::diagnostic::Diagnostic> {
-    let sf = SourceFile::new("test.sw", src);
-    match swarmx::check_and_compile(&sf) {
+fn compile_err(src: &str) -> Vec<swarmit::diagnostic::Diagnostic> {
+    let sf = SourceFile::new("test.swt", src);
+    match swarmit::check_and_compile(&sf) {
         Ok(_) => panic!("expected compilation to fail, but it succeeded"),
         Err(diags) => diags,
     }
@@ -327,7 +327,7 @@ def f(count: int) -> float {
 
     // Compact interface extraction
     let sf = SourceFile::new(
-        "iface.sw",
+        "iface.swt",
         r#"
 module iface
 
@@ -342,7 +342,7 @@ pub def scale(v: Vec2, k: float) -> Vec2
 }
 "#,
     );
-    let out = swarmx::check_and_compile(&sf).unwrap();
+    let out = swarmit::check_and_compile(&sf).unwrap();
     let iface = extract_interface(&out.checked, &sf);
     let text = render_interface_text(&iface);
     assert!(text.contains("pub data Vec2 { x: float, y: float }"));

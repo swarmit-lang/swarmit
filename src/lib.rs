@@ -21,19 +21,19 @@ pub struct CompileOutput {
     pub compiled: CompiledModule,
 }
 
-/// Lexes and parses a SwarmX source file into an AST.
+/// Lexes and parses a SwarmIt source file into an AST.
 pub fn parse_source(source: &SourceFile) -> Result<Program, Vec<Diagnostic>> {
     let tokens = lexer::lex(source)?;
     parser::parse(source, &tokens)
 }
 
-/// Lexes, parses, and performs type and capability checking on a SwarmX source file.
+/// Lexes, parses, and performs type and capability checking on a SwarmIt source file.
 pub fn check_source(source: &SourceFile) -> Result<CheckedProgram, Vec<Diagnostic>> {
     let program = parse_source(source)?;
     checker::check(source, program)
 }
 
-/// Runs the full SwarmX compiler pipeline (lex -> parse -> check -> WASM codegen & validation).
+/// Runs the full SwarmIt compiler pipeline (lex -> parse -> check -> WASM codegen & validation).
 pub fn check_and_compile(source: &SourceFile) -> Result<CompileOutput, Vec<Diagnostic>> {
     let checked = check_source(source)?;
     let compiled = codegen::compile(&checked, source).map_err(|msg| {

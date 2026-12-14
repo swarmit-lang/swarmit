@@ -145,7 +145,7 @@ pub fn run_function(
                 RuntimeError::new("runtime_error", "missing exported memory")
                     .with_stdout(stdout.clone())
             })?;
-        let text = value::format_swarmx_value(&sig.return_type, &results[0], &mem, &store, checked)
+        let text = value::format_swarmit_value(&sig.return_type, &results[0], &mem, &store, checked)
             .map_err(|m| RuntimeError::new("runtime_error", m).with_stdout(stdout.clone()))?;
         Some(text)
     };

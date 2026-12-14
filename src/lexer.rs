@@ -494,7 +494,7 @@ impl<'a> Lexer<'a> {
                     Span::new(start, self.pos),
                     "unexpected ';'",
                 )
-                .with_hint("SwarmX does not use semicolons; remove ';'"),
+                .with_hint("SwarmIt does not use semicolons; remove ';'"),
             );
             return;
         }
@@ -529,7 +529,7 @@ mod tests {
 
     #[test]
     fn lexes_ranges_and_numbers_cleanly() {
-        let sf = SourceFile::new("t.sw", "0..10 1..=5 2.5 1_000");
+        let sf = SourceFile::new("t.swt", "0..10 1..=5 2.5 1_000");
         let toks = lex(&sf).unwrap();
         let kinds: Vec<_> = toks.into_iter().map(|t| t.kind).collect();
         assert_eq!(
@@ -550,7 +550,7 @@ mod tests {
 
     #[test]
     fn reports_helpful_c_operator_errors() {
-        let sf = SourceFile::new("t.sw", "a && b || !c;");
+        let sf = SourceFile::new("t.swt", "a && b || !c;");
         let errs = lex(&sf).unwrap_err();
         assert_eq!(errs.len(), 4);
         assert_eq!(errs[0].code, codes::UNEXPECTED_OPERATOR);

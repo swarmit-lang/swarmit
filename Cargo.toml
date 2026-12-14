@@ -1,15 +1,15 @@
 [package]
-name = "swarmx"
-version = "0.1.0"
+name = "swarmit"
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-description = "SwarmX: an AI-native, capability-safe programming language compiled to WebAssembly"
+description = "SwarmIt: an AI-native, capability-safe programming language compiled to WebAssembly"
 keywords = ["language", "compiler", "wasm", "webassembly", "capability-safety"]
 categories = ["compilers", "wasm", "development-tools"]
 
 [[bin]]
-name = "swarmx"
+name = "swarmit"
 path = "src/main.rs"
 
 [dependencies]

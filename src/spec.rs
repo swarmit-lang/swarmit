@@ -1,6 +1,6 @@
-pub const LLM_SPEC: &str = r#"# SwarmX v0.1: Compact Language Reference (for LLMs)
+pub const LLM_SPEC: &str = r#"# SwarmIt v0.2: Compact Language Reference (for LLMs)
 
-SwarmX is a simple, statically typed, capability-safe programming language compiled to WebAssembly (.wasm).
+SwarmIt is a simple, statically typed, capability-safe programming language compiled to WebAssembly (.wasm).
 
 ## File Structure
 - Every file begins with: `module <name>`
@@ -58,7 +58,7 @@ SwarmX is a simple, statically typed, capability-safe programming language compi
   - `rand.next() -> int` [uses: rand]
 
 ## Verification Loop
-1. `swarmx check file.sw --json`: type, capability, and WASM verification with structured hints
-2. `swarmx test file.sw --json`: execute inline `test` blocks and `requires`/`ensures` contracts
-3. `swarmx interface file.sw`: compact module signature summary
+1. `swarmit check file.swt --json`: type, capability, and WASM verification with structured hints
+2. `swarmit test file.swt --json`: execute inline `test` blocks and `requires`/`ensures` contracts
+3. `swarmit interface file.swt`: compact module signature summary
 "#;

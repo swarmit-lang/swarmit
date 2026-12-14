@@ -1,4 +1,4 @@
-use super::value::read_swarmx_str;
+use super::value::read_swarmit_str;
 use super::{RunConfig, RuntimeError};
 use crate::abi;
 use crate::ast::Effect;
@@ -108,7 +108,7 @@ fn read_caller_str(caller: &mut Caller<'_, HostState>, ptr: i32) -> Result<Strin
         .get_export(abi::EXPORT_MEMORY)
         .and_then(|e| e.into_memory())
         .ok_or_else(|| WasmiError::new("missing exported memory"))?;
-    read_swarmx_str(&mem, &*caller, ptr).map_err(WasmiError::new)
+    read_swarmit_str(&mem, &*caller, ptr).map_err(WasmiError::new)
 }
 
 fn build_linker(
@@ -123,7 +123,7 @@ fn build_linker(
             abi::FN_TRAP,
             |mut caller: Caller<'_, HostState>, id: i32| -> Result<(), WasmiError> {
                 caller.data_mut().last_trap_id = Some(id);
-                Err(WasmiError::new(format!("swarmx trap #{id}")))
+                Err(WasmiError::new(format!("swarmit trap #{id}")))
             },
         )
         .map_err(|e| e.to_string())?;

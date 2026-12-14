@@ -6,13 +6,13 @@ labels: ["C-bug"]
 ---
 
 <!--
-Please provide a minimal SwarmX (.sw) program that reproduces the issue.
+Please provide a minimal SwarmIt (.swt) program that reproduces the issue.
 Don't report security issues here; see SECURITY.md.
 -->
 
 ### Code
 
-```swarmx
+```swarmit
 module repro
 
 <code>
@@ -21,7 +21,7 @@ module repro
 ### Command
 
 ```bash
-swarmx <check|test|run|build> repro.sw [flags]
+swarmit <check|test|run|build> repro.swt [flags]
 ```
 
 ### Expected behavior
@@ -38,6 +38,6 @@ swarmx <check|test|run|build> repro.sw [flags]
 
 ### Environment
 
-- `swarmx` version / commit:
+- `swarmit` version / commit:
 - `rustc --version`:
 - OS:

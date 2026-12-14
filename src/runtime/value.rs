@@ -72,7 +72,7 @@ pub(super) fn default_result_slots(return_type: &Type) -> Vec<Val> {
     }
 }
 
-pub(super) fn read_swarmx_str(
+pub(super) fn read_swarmit_str(
     memory: &Memory,
     store: &impl AsContext,
     ptr: i32,
@@ -93,7 +93,7 @@ pub(super) fn read_swarmx_str(
     String::from_utf8(bytes).map_err(|e| format!("invalid UTF-8 in string: {e}"))
 }
 
-pub(super) fn format_swarmx_value(
+pub(super) fn format_swarmit_value(
     ty: &Type,
     val: &Val,
     memory: &Memory,
@@ -105,7 +105,7 @@ pub(super) fn format_swarmx_value(
         (Type::F64, Val::F64(v)) => Ok(f64::from(*v).to_string()),
         (Type::Bool, Val::I32(v)) => Ok(if *v != 0 { "true" } else { "false" }.to_string()),
         (Type::Str, Val::I32(ptr)) => {
-            let s = read_swarmx_str(memory, store, *ptr)?;
+            let s = read_swarmit_str(memory, store, *ptr)?;
             Ok(format!("{s:?}"))
         }
         (Type::Struct(sidx), Val::I32(ptr)) => {
@@ -138,7 +138,7 @@ pub(super) fn format_swarmx_value(
                     }
                     _ => continue,
                 };
-                let formatted = format_swarmx_value(fty, &fval, memory, store, checked)?;
+                let formatted = format_swarmit_value(fty, &fval, memory, store, checked)?;
                 parts.push(format!("{fname}: {formatted}"));
             }
             Ok(format!("{} {{ {} }}", sinfo.name, parts.join(", ")))
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn parses_valid_and_invalid_cli_args() {
         let sf = SourceFile::new(
-            "args.sw",
+            "args.swt",
             "module m\npub def f(a: int, b: float, c: bool) -> int { return a }\n",
         );
         let checked = crate::check_source(&sf).unwrap();

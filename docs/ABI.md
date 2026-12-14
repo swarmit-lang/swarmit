@@ -1,6 +1,6 @@
-# SwarmX WebAssembly ABI & Runtime Reference (v0.1)
+# SwarmIt WebAssembly ABI & Runtime Reference (v0.2)
 
-This document specifies the binary interface between WebAssembly modules emitted by `swarmx` and host runtimes. Every constant documented here is defined in [`src/abi.rs`](../src/abi.rs).
+This document specifies the binary interface between WebAssembly modules emitted by `swarmit` and host runtimes. Every constant documented here is defined in [`src/abi.rs`](../src/abi.rs).
 
 ---
 
@@ -9,11 +9,11 @@ This document specifies the binary interface between WebAssembly modules emitted
 Compiled `.wasm` binaries conform to WebAssembly 1.0 and are verified with `wasmparser::validate`. Sections are emitted in canonical order:
 
 1. `Type` (deduplicated function signatures)
-2. `Import` (`swarmx_rt` host imports)
+2. `Import` (`swarmit_rt` host imports)
 3. `Function` (4 synthesized intrinsics, followed by user functions, followed by inline test functions)
 4. `Memory` (1 linear memory: initial `16` pages = 1 MiB, max `256` pages = 16 MiB)
 5. `Global` (1 mutable `i32` global at index `0`: bump-allocator heap pointer)
-6. `Export` (`memory`, `pub` functions, `main`, and `__swarmx_test_<N>` functions)
+6. `Export` (`memory`, `pub` functions, `main`, and `__swarmit_test_<N>` functions)
 7. `Code` (function bodies)
 8. `Data` (active segment at offset `16` holding interned static strings)
 
@@ -21,7 +21,7 @@ Compiled `.wasm` binaries conform to WebAssembly 1.0 and are verified with `wasm
 
 ## 2. Value Representations
 
-| SwarmX Type | WASM `ValType` | Representation                                             |
+| SwarmIt Type | WASM `ValType` | Representation                                             |
 | ----------- | -------------- | ---------------------------------------------------------- |
 | `int`       | `i64`          | Two's-complement signed 64-bit integer                     |
 | `float`     | `f64`          | IEEE-754 double-precision float                            |
@@ -60,7 +60,7 @@ Every `string` value (both static and heap-allocated) is an `i32` byte offset po
 ```
 
 - Static strings are 4-byte aligned (`STR_ALIGNMENT = 4`).
-- Dynamic strings allocated by `__swarmx_str_concat` and `__swarmx_str_from_i64` are 8-byte aligned by `__swarmx_alloc`.
+- Dynamic strings allocated by `__swarmit_str_concat` and `__swarmit_str_from_i64` are 8-byte aligned by `__swarmit_alloc`.
 - Strings are immutable; there is no null terminator required by the ABI.
 
 ### `data` Record Layout
@@ -75,19 +75,19 @@ A `data` record with $N$ fields is allocated with size $\max(N, 1) \times 8$ byt
 
 ---
 
-## 4. Host Imports (`swarmx_rt`)
+## 4. Host Imports (`swarmit_rt`)
 
-All host imports live in the module namespace `"swarmx_rt"`.
+All host imports live in the module namespace `"swarmit_rt"`.
 
 | Import Name    | Signature     | Emitted When        | Purpose                                               |
 | -------------- | ------------- | ------------------- | ----------------------------------------------------- |
 | `trap`         | `(i32) -> ()` | Always              | Signals contract, assertion, or OOM trap with trap ID |
-| `io_print`     | `(i32) -> ()` | Module uses `io`    | Prints SwarmX string at `ptr` (no newline)            |
-| `io_println`   | `(i32) -> ()` | Module uses `io`    | Prints SwarmX string at `ptr` followed by `\n`        |
+| `io_print`     | `(i32) -> ()` | Module uses `io`    | Prints SwarmIt string at `ptr` (no newline)            |
+| `io_println`   | `(i32) -> ()` | Module uses `io`    | Prints SwarmIt string at `ptr` followed by `\n`        |
 | `clock_now_ms` | `() -> (i64)` | Module uses `clock` | Returns current Unix timestamp in milliseconds        |
 | `rand_i64`     | `() -> (i64)` | Module uses `rand`  | Returns next 64-bit pseudo-random integer             |
 
-**Pure-module guarantee:** If no function or test in a module declares `uses [...]`, the compiled `.wasm` binary imports **only** `swarmx_rt.trap`; zero I/O, clock, or randomness imports are emitted.
+**Pure-module guarantee:** If no function or test in a module declares `uses [...]`, the compiled `.wasm` binary imports **only** `swarmit_rt.trap`; zero I/O, clock, or randomness imports are emitted.
 
 ---
 
@@ -97,13 +97,13 @@ All host imports live in the module namespace `"swarmx_rt"`.
 | ----------------------- | ------------------ | -------------------------------------------------------- |
 | `memory`                | `Memory` (index 0) | Always                                                   |
 | `<fn_name>`             | `Func`             | Function is declared `pub def` or named `main`           |
-| `__swarmx_test_<index>` | `Func` `() -> ()`  | One export per inline `test "..."` block in source order |
+| `__swarmit_test_<index>` | `Func` `() -> ()`  | One export per inline `test "..."` block in source order |
 
 ---
 
 ## 6. Trap Table Conventions
 
-When a compiled module detects a runtime violation (`requires`, `ensures`, `assert`, or heap out-of-memory), it calls `swarmx_rt.trap(trap_id)` followed by `unreachable`.
+When a compiled module detects a runtime violation (`requires`, `ensures`, `assert`, or heap out-of-memory), it calls `swarmit_rt.trap(trap_id)` followed by `unreachable`.
 
 - Trap ID `0` is always reserved for `OutOfMemory` (`OOM_TRAP_ID = 0`).
 - Trap IDs `1..N` are assigned sequentially during code generation and stored in `CompiledModule.traps` with:
@@ -117,7 +117,7 @@ When a compiled module detects a runtime violation (`requires`, `ensures`, `asse
 
 ## 7. Sandbox Execution Limits
 
-When executed through the built-in `wasmi` runtime (`swarmx run` / `swarmx test`):
+When executed through the built-in `wasmi` runtime (`swarmit run` / `swarmit test`):
 
 - **Capability gating:** Every host import checks `allowed_effects` before performing work. Unapproved calls set `denied_effect` and abort with `capability_denied`.
 - **Fuel metering:** `wasmi` instruction fuel is enabled on every store (default `10_000_000`, override with `--fuel N`). Running out of fuel terminates cleanly with `out_of_fuel`.

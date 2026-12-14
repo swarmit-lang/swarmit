@@ -1,8 +1,8 @@
-//! Definitions of the SwarmX WebAssembly ABI, host import names,
+//! Definitions of the SwarmIt WebAssembly ABI, host import names,
 //! linear memory layout, and trap conventions shared by codegen and runtime.
 
-/// Host module name imported by compiled SwarmX WebAssembly binaries.
-pub const RUNTIME_MODULE: &str = "swarmx_rt";
+/// Host module name imported by compiled SwarmIt WebAssembly binaries.
+pub const RUNTIME_MODULE: &str = "swarmit_rt";
 
 /// Host import function names inside [`RUNTIME_MODULE`].
 pub const FN_TRAP: &str = "trap";
@@ -15,7 +15,7 @@ pub const FN_RAND_I64: &str = "rand_i64";
 pub const EXPORT_MEMORY: &str = "memory";
 
 /// Prefix used for exported inline test functions.
-pub const TEST_EXPORT_PREFIX: &str = "__swarmx_test_";
+pub const TEST_EXPORT_PREFIX: &str = "__swarmit_test_";
 
 /// Reserved trap ID for WebAssembly out-of-memory conditions.
 pub const OOM_TRAP_ID: i32 = 0;
@@ -71,6 +71,6 @@ mod tests {
         assert_eq!(struct_byte_size(3), 24);
         assert_eq!(struct_field_offset(0), 0);
         assert_eq!(struct_field_offset(2), 16);
-        assert_eq!(test_export_name(4), "__swarmx_test_4");
+        assert_eq!(test_export_name(4), "__swarmit_test_4");
     }
 }
