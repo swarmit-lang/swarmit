@@ -53,7 +53,7 @@ enum Commands {
         #[arg(long)]
         json: bool,
         /// Positional arguments passed to the target function
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        #[arg(allow_negative_numbers = true)]
         args: Vec<String>,
     },
     /// Compile a SwarmIt file to a standalone WebAssembly (.wasm) binary
@@ -378,4 +378,101 @@ fn emit_diagnostics(diags: Vec<Diagnostic>, source: &SourceFile, json: bool) {
 
 fn print_json<T: Serialize>(value: &T) {
     println!("{}", serde_json::to_string_pretty(value).unwrap());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_parses_flags_after_positional_args() {
+        let cli = Cli::try_parse_from([
+            "swarmit",
+            "run",
+            "examples/hello_effects.swt",
+            "--fn",
+            "f",
+            "3",
+            "--allow",
+            "io,clock",
+            "--fuel",
+            "50000",
+            "--json",
+        ])
+        .expect("flags after positional arguments should parse");
+
+        match cli.command {
+            Commands::Run {
+                file,
+                r#fn,
+                fuel,
+                allow,
+                json,
+                args,
+            } => {
+                assert_eq!(file, PathBuf::from("examples/hello_effects.swt"));
+                assert_eq!(r#fn, "f");
+                assert_eq!(fuel, 50_000);
+                assert_eq!(allow, vec!["io", "clock"]);
+                assert!(json);
+                assert_eq!(args, vec!["3"]);
+            }
+            _ => panic!("expected Run subcommand"),
+        }
+    }
+
+    #[test]
+    fn run_accepts_negative_numeric_args_and_rejects_unknown_flags() {
+        let cli = Cli::try_parse_from([
+            "swarmit",
+            "run",
+            "examples/math.swt",
+            "--fn",
+            "clamp",
+            "-5",
+            "-1.5",
+            "10",
+            "--allow",
+            "io",
+        ])
+        .expect("negative numeric arguments should parse without '--'");
+
+        match cli.command {
+            Commands::Run { allow, args, .. } => {
+                assert_eq!(allow, vec!["io"]);
+                assert_eq!(args, vec!["-5", "-1.5", "10"]);
+            }
+            _ => panic!("expected Run subcommand"),
+        }
+
+        let escaped = Cli::try_parse_from([
+            "swarmit",
+            "run",
+            "examples/math.swt",
+            "--fn",
+            "f",
+            "--",
+            "--literal",
+        ])
+        .expect("explicit '--' should escape arbitrary hyphenated args");
+
+        match escaped.command {
+            Commands::Run { args, .. } => assert_eq!(args, vec!["--literal"]),
+            _ => panic!("expected Run subcommand"),
+        }
+
+        assert!(
+            Cli::try_parse_from([
+                "swarmit",
+                "run",
+                "examples/math.swt",
+                "--fn",
+                "clamp",
+                "3",
+                "--unknown-flag",
+            ])
+            .is_err(),
+            "unknown flags after positional args must be rejected"
+        );
+    }
 }
