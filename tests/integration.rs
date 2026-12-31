@@ -193,6 +193,47 @@ pub def broken_abs(x: int) -> int
 }
 
 #[test]
+fn postconditions_use_parameters_when_the_body_shadows_them() {
+    let out = compile_ok(
+        r#"
+module contracts
+
+pub def preserve(x, offset: int) -> int
+    ensures result == x
+{
+    val x = x - offset
+    if offset == 2 {
+        return x + 2
+    }
+    return x
+}
+"#,
+    );
+
+    let config = RunConfig::default();
+    let result = run_function(
+        &out.compiled,
+        &out.checked,
+        "preserve",
+        &["42".into(), "2".into()],
+        &config,
+    )
+    .unwrap();
+    assert_eq!(result.value.as_deref(), Some("42"));
+
+    let error = run_function(
+        &out.compiled,
+        &out.checked,
+        "preserve",
+        &["42".into(), "1".into()],
+        &config,
+    )
+    .unwrap_err();
+    assert_eq!(error.kind, "postcondition_failed");
+    assert!(error.message.contains("ensures result == x"));
+}
+
+#[test]
 fn static_capability_checking_and_contract_purity() {
     let diags = compile_err(
         r#"

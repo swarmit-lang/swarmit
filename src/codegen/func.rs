@@ -19,6 +19,7 @@ pub(super) struct FnCompiler<'a, 'b> {
     extra_locals: Vec<ValType>,
     scopes: Vec<HashMap<String, u32>>,
     result_local: Option<u32>,
+    in_ensures: bool,
     block_depth: u32,
     loops: Vec<LoopTargets>,
     insts: Vec<Instruction<'static>>,
@@ -85,6 +86,7 @@ impl<'a, 'b> FnCompiler<'a, 'b> {
             extra_locals: Vec::new(),
             scopes: vec![HashMap::new()],
             result_local: None,
+            in_ensures: false,
             block_depth: 0,
             loops: Vec::new(),
             insts: Vec::new(),
@@ -112,7 +114,13 @@ impl<'a, 'b> FnCompiler<'a, 'b> {
     }
 
     fn lookup_var(&self, name: &str) -> u32 {
-        for scope in self.scopes.iter().rev() {
+        let scopes = if self.in_ensures {
+            // Contracts are checked in the parameter scope, outside the function body.
+            &self.scopes[..1]
+        } else {
+            &self.scopes
+        };
+        for scope in scopes.iter().rev() {
             if let Some(&idx) = scope.get(name) {
                 return idx;
             }
@@ -144,6 +152,7 @@ impl<'a, 'b> FnCompiler<'a, 'b> {
     }
 
     fn emit_ensures_checks(&mut self) {
+        self.in_ensures = true;
         for c in self
             .contracts
             .iter()
@@ -157,6 +166,7 @@ impl<'a, 'b> FnCompiler<'a, 'b> {
                 c.span,
             );
         }
+        self.in_ensures = false;
     }
 
     fn emit_block(&mut self, block: &Block) {
@@ -610,5 +620,32 @@ impl<'a, 'b> FnCompiler<'a, 'b> {
         }
         func.instruction(&Instruction::End);
         func
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::span::SourceFile;
+
+    #[test]
+    fn postconditions_keep_parameter_types_on_void_return() {
+        let source = SourceFile::new(
+            "contracts.swt",
+            r#"
+module contracts
+
+pub def check_positive(x: int)
+    ensures x > 0
+{
+    val x = true
+    if x {
+        return
+    }
+}
+"#,
+        );
+
+        crate::check_and_compile(&source)
+            .expect("postcondition must use the int parameter shadowed by the bool local");
     }
 }
